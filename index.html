@@ -468,12 +468,13 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyA7_oMCu2QbmhyaWYklNoG8-z-zfiYs8B8",
+    authDomain: "mtam-1fa09.firebaseapp.com",
+    projectId: "mtam-1fa09",
+    storageBucket: "mtam-1fa09.firebasestorage.app",
+    messagingSenderId: "195011030759",
+    appId: "1:195011030759:web:3abe07bebc3feb3ef4fc42",
+    measurementId: "G-K37GSRGXBD"
   };
 
   const ROOT_ADMIN_USERNAME = "mtam";
@@ -495,15 +496,11 @@
   let db = null;
 
   try {
-    if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
-      showGlobalError("Chưa điền firebaseConfig cho hệ thống mtam.");
-    } else {
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-    }
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
   } catch (initErr) {
-    showGlobalError("Lỗi khởi tạo Firebase mtam: " + (initErr && initErr.message ? initErr.message : initErr));
+    showGlobalError("Lỗi khởi tạo Firebase mtam-1fa09: " + (initErr && initErr.message ? initErr.message : initErr));
   }
 
   let currentUser = null;
@@ -748,7 +745,7 @@
       try {
         await syncUserProfileDoc(currentUser, currentDisplayName);
       } catch (err) {
-        showBox("globalErrBox", "Lỗi tải hồ sơ người dùng mtam: " + (err && err.message ? err.message : err), true);
+        showBox("globalErrBox", "Lỗi tải hồ sơ người dùng trên mtam-1fa09: " + (err && err.message ? err.message : err), true);
       }
       await loadProductsAndStocks();
     });
