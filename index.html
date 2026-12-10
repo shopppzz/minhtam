@@ -94,7 +94,7 @@
     <div style="font-weight:700; color:#fbbf24; font-size:14px;">⚠️ Thông báo hệ thống mtam</div>
     <div style="font-size:13px; margin-top:3px;">Kho key độc lập của hệ thống mtam, kiểm tra tồn kho trước khi đặt mua.</div>
     <div>
-      <a class="sys-notice-link" href="https://zalo.me" target="_blank" rel="noopener noreferrer">
+      <a class="sys-notice-link" href="https://zalo.me/g/zz2snukn1uvlvyuz2nks" target="_blank" rel="noopener noreferrer">
         🎁 Kênh hỗ trợ & thông báo mtam: bấm vào đây
       </a>
     </div>
@@ -225,14 +225,14 @@
 
       <div class="card" style="border-color:#f59e0b;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h2 style="margin:0; color:#fbbf24;">⭐ Mua Key CTV (500đ/key)</h2>
+          <h2 style="margin:0; color:#fbbf24;">⭐ Mua Key CTV (450đ/key)</h2>
           <span id="ctvStockBadge" style="font-size:12px; background:#451a03; border:1px solid #f59e0b; padding:4px 8px; border-radius:8px; color:#fbbf24;">Kho CTV: 0 key</span>
         </div>
         <div style="font-size:12.5px; color:#94a3b8; margin-top:6px;">
           Chỉ tài khoản CTV mới mua được • Thành tiền: <b id="ctvCalcText" style="color:#fbbf24;">0đ</b>
         </div>
         <input id="ctvQtyInput" type="number" min="1" step="1" placeholder="Nhập số lượng key CTV muốn mua..." oninput="updateCtvCalc()" />
-        <button id="buyCtvBtn" class="amber" onclick="buyCtvKeys()">Mua Key CTV (500đ/key)</button>
+        <button id="buyCtvBtn" class="amber" onclick="buyCtvKeys()">Mua Key CTV (450đ/key)</button>
         <div id="ctvBuyFeedback" class="err"></div>
       </div>
     </div>
@@ -256,9 +256,7 @@
         <h2>🏆 Bảng Xếp Hạng Đua Top mtam</h2>
         <div id="leaderboardList">Bấm vào tab để tải bảng xếp hạng...</div>
       </div>
-    </div>
-
-    <div id="tabPanel_admin" style="display:none;">
+    </div>    <div id="tabPanel_admin" style="display:none;">
       <div class="card">
         <h2>Quản lý Admin hệ thống mtam (Chủ hệ thống: mtam)</h2>
         <p style="font-size:12.5px; color:#94a3b8; margin-top:0;">Key chưa bán tự động xóa sau 30 ngày kể từ lúc nhập kho.</p>
@@ -329,7 +327,7 @@
         <div id="adminKeysList"></div>
 
         <div class="item" style="margin-top:16px; border-color:#f59e0b;">
-          <h3 style="color:#fbbf24;">4. Kho Key CTV (500đ/key — chỉ CTV mua được) — Còn: <span id="adminCtvStockText">0 key</span></h3>
+          <h3 style="color:#fbbf24;">4. Kho Key CTV (450đ/key — chỉ CTV mua được) — Còn: <span id="adminCtvStockText">0 key</span></h3>
           <textarea id="ctvKeysTextarea" rows="4" placeholder="MTAM-CTV-001&#10;MTAM-CTV-002"></textarea>
           <button class="amber" onclick="importCtvKeys()">Nhập Key vào kho CTV</button>
           <input id="ctvSearchInput" type="text" placeholder="Tìm key trong kho CTV..." oninput="filterCtvAdminKeys()" />
@@ -480,8 +478,8 @@
   const ROOT_ADMIN_USERNAME = "mtam";
   const INTERNAL_DOMAIN = "mtam.key";
   const ROOT_ADMIN_EMAIL = ROOT_ADMIN_USERNAME + "@" + INTERNAL_DOMAIN;
-  const CTV_PRODUCT_ID = "mtam_ctv_500";
-  const CTV_UNIT_PRICE = 500;
+  const CTV_PRODUCT_ID = "mtam_ctv_450";
+  const CTV_UNIT_PRICE = 450;
   const KEY_TTL_DAYS = 30;
   const KEY_TTL_MS = KEY_TTL_DAYS * 24 * 60 * 60 * 1000;
 
@@ -810,9 +808,7 @@
     } finally {
       isAuthBusy = false;
     }
-  };
-
-  window.logoutUser = async function () {
+  };  window.logoutUser = async function () {
     if (!auth) return;
     try {
       await signOut(auth);
@@ -855,11 +851,7 @@
     const selectEl = document.getElementById("keyProdSelect");
 
     try {
-      const [prodSnap, keySnap] = await Promise.all([
-        getDocs(collection(db, COL_PRODUCTS)),
-        getDocs(collection(db, COL_KEYS))
-      ]);
-
+      const prodSnap = await getDocs(collection(db, COL_PRODUCTS));
       const prods = [];
       prodSnap.forEach(function (d) {
         prods.push(Object.assign({ id: d.id }, d.data() || {}));
@@ -870,19 +862,27 @@
       stockCounts = {};
       ctvStockCount = 0;
 
-      keySnap.forEach(function (d) {
-        const kd = d.data() || {};
-        if (kd.status !== "available" || isExpiredKey(kd)) return;
-        if (kd.productId === CTV_PRODUCT_ID || kd.isCtv === true) {
-          ctvStockCount += 1;
-        } else if (kd.productId) {
-          stockCounts[kd.productId] = (stockCounts[kd.productId] || 0) + 1;
+      if (currentUser) {
+        try {
+          const keySnap = await getDocs(collection(db, COL_KEYS));
+          keySnap.forEach(function (d) {
+            const kd = d.data() || {};
+            if (kd.status !== "available" || isExpiredKey(kd)) return;
+            if (kd.productId === CTV_PRODUCT_ID || kd.productId === "mtam_ctv_500" || kd.isCtv === true) {
+              ctvStockCount += 1;
+            } else if (kd.productId) {
+              stockCounts[kd.productId] = (stockCounts[kd.productId] || 0) + 1;
+            }
+          });
+        } catch (_keyErr) {
+          stockCounts = {};
+          ctvStockCount = 0;
         }
-      });
+      }
 
       const ctvBadge = document.getElementById("ctvStockBadge");
       const adminCtvText = document.getElementById("adminCtvStockText");
-      if (ctvBadge) ctvBadge.textContent = "Kho CTV: " + ctvStockCount + " key";
+      if (ctvBadge) ctvBadge.textContent = currentUser ? ("Kho CTV: " + ctvStockCount + " key") : "Kho CTV: Đăng nhập để xem";
       if (adminCtvText) adminCtvText.textContent = ctvStockCount + " key";
 
       if (selectEl) {
@@ -910,13 +910,13 @@
       }
 
       grid.innerHTML = prods.map(function (p) {
-        const stock = Number(stockCounts[p.id] || 0);
+        const stockText = currentUser ? ("Kho: " + Number(stockCounts[p.id] || 0) + " key") : "Đăng nhập xem kho";
         const activeCls = p.id === selectedProductId ? "pkg-tile selected" : "pkg-tile";
         return (
           '<div class="' + activeCls + '" onclick="selectPkgTile(\'' + escapeHtml(p.id) + '\')">' +
           '<div class="pkg-tile-name">' + escapeHtml(p.name) + "</div>" +
           '<div class="pkg-tile-price">' + fmtMoney(p.price) + "</div>" +
-          '<div class="pkg-tile-stock">Kho: ' + stock + " key</div>" +
+          '<div class="pkg-tile-stock">' + stockText + "</div>" +
           "</div>"
         );
       }).join("");
@@ -1085,7 +1085,7 @@
     if (!requireLoginAction("ctvBuyFeedback", "Vui lòng đăng nhập để mua key CTV.")) return;
     hideBox("ctvBuyFeedback");
     if (!canBuyCtv()) {
-      showBox("ctvBuyFeedback", "Chỉ tài khoản CTV hoặc Admin mới được mua gói Key CTV 500đ/key.", true);
+      showBox("ctvBuyFeedback", "Chỉ tài khoản CTV hoặc Admin mới được mua gói Key CTV 450đ/key.", true);
       return;
     }
     if (isPurchasing || !db) return;
@@ -1108,7 +1108,7 @@
 
     try {
       const availSnap = await getDocs(
-        query(collection(db, COL_KEYS), where("productId", "==", CTV_PRODUCT_ID), where("status", "==", "available"), limit(qty + 10))
+        query(collection(db, COL_KEYS), where("productId", "in", [CTV_PRODUCT_ID, "mtam_ctv_500"]), where("status", "==", "available"), limit(qty + 10))
       );
       const validDocs = [];
       availSnap.forEach(function (d) {
@@ -1165,7 +1165,7 @@
         uid: currentUser.uid,
         buyerName: uname,
         productId: CTV_PRODUCT_ID,
-        productName: "Key CTV (500đ/key)",
+        productName: "Key CTV (450đ/key)",
         qty: boughtKeys.length,
         totalPrice: totalCost,
         keyText: keyText,
@@ -1180,7 +1180,7 @@
         username: uname,
         type: "buy_ctv",
         amount: -totalCost,
-        note: "Mua " + boughtKeys.length + " key CTV (500đ/key)",
+        note: "Mua " + boughtKeys.length + " key CTV (450đ/key)",
         createdAt: serverTimestamp()
       });
 
@@ -1721,7 +1721,7 @@
   async function loadCtvAdminKeys() {
     if (!isAdmin() || !db) return;
     try {
-      const snap = await getDocs(query(collection(db, COL_KEYS), where("productId", "==", CTV_PRODUCT_ID), where("status", "==", "available")));
+      const snap = await getDocs(query(collection(db, COL_KEYS), where("productId", "in", [CTV_PRODUCT_ID, "mtam_ctv_500"]), where("status", "==", "available")));
       const list = [];
       snap.forEach(function (d) {
         const data = d.data() || {};
